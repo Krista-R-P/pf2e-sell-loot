@@ -2,7 +2,7 @@
   "id": "pf2e-sell-loot-dev",
   "title": "PF2e Sell Loot (Dev)",
   "description": "Module helping you to sell loot from character sheets in the inventory tab.",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "compatibility": {
     "minimum": "12",
     "verified": "69"
