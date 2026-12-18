@@ -26,6 +26,8 @@ jobs:
           files: 'module.json'
          
         env:
+          id: pf2e-sell-loot
+          title: PF2e Sell Loot
           version: ${{github.event.release.tag_name}}
           url: https://github.com/${{github.repository}}
           manifest: https://github.com/${{github.repository}}/releases/latest/download/module.json

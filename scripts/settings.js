@@ -1,8 +1,10 @@
+import { MODULE_ID } from './constants.js';
+
 /**
  * Registers module settings for pf2e-sell-loot.
  */
 export function registerSellLootSettings() {
-	game.settings.register('pf2e-sell-loot', 'defaultSellMultiplier', {
+	game.settings.register(MODULE_ID, 'defaultSellMultiplier', {
 		name: 'Default Sell Multiplier',
 		hint: 'The default multiplier for item value when selling loot (e.g., 0.5 for 50%).',
 		scope: 'world',
@@ -13,7 +15,7 @@ export function registerSellLootSettings() {
 		restricted: true
 	});
 
-	game.settings.register('pf2e-sell-loot', 'hideMultiplierField', {
+	game.settings.register(MODULE_ID, 'hideMultiplierField', {
 		name: 'Hide Multiplier Field',
 		hint: 'If enabled, the multiplier field will be hidden from the sell dialog. The multiplier will still be used and shown in the output message.',
 		scope: 'world',
@@ -23,7 +25,7 @@ export function registerSellLootSettings() {
 		restricted: true
 	});
 
-	game.settings.register('pf2e-sell-loot', 'gmWhisperMode', {
+	game.settings.register(MODULE_ID, 'gmWhisperMode', {
 		name: 'GM Whisper Mode',
 		hint: 'Controls the visibility and default state of the "hide from players" toggle in the sell dialog.',
 		scope: 'world',

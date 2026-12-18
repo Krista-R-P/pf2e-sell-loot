@@ -208,7 +208,6 @@
 }
 
 .pf2e-sell-loot-dialog .item-icon,
-.pf2e-sell-loot-dialog .currency-image,
 .pf2e-sell-loot-chat .item-icon {
     display: block;
     height: 100%;
@@ -338,30 +337,54 @@
 .pf2e-sell-loot-chat .currency li {
 	flex: 1 1 0;
 }
-.pf2e-sell-loot-dialog .currency li {
-	flex: 0 1 1 1 0 0;
+
+.pf2e-sell-loot-dialog .currency li.label {
+	flex: 1;
+	font-weight: 500;
+	margin: 0 0.75rem 0 0.25rem;
+}
+
+.pf2e-sell-loot-dialog .currency li.denomination {
+	flex: 2;
+	max-width: 7rem;
+	border-left: 1px solid rgba(0, 0, 0, 0.2);
+	border-right: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.pf2e-sell-loot-dialog .currency li.denomination span {
+	padding-left: 8px;
+	padding-right: 12px;
+}
+
+.pf2e-sell-loot-dialog .currency li:not(.label):not(.denomination) {
+	flex: 0 0 auto;
 }
 
 .pf2e-sell-loot-chat .currency-image,
 .pf2e-sell-loot-dialog .currency-image {
 	background-size: cover;
 	background-repeat: no-repeat;
+	flex-shrink: 0;
 	height: 24px;
 	width: 24px;
 	margin-right: 8px;
 	box-shadow: 0 0 0 1px #9f725b, 0 0 0 2px #e9d7a1, 0 0 0 3px #956d58;
 }
 
-.pf2e-sell-loot-chat .denomination.pp .currency-image {
+.pf2e-sell-loot-chat .denomination.pp .currency-image,
+.pf2e-sell-loot-dialog .denomination.pp .currency-image {
 	background-image: url("/systems/pf2e/icons/equipment/treasure/currency/platinum-pieces.webp");
 }
-.pf2e-sell-loot-chat .denomination.gp .currency-image {
+.pf2e-sell-loot-chat .denomination.gp .currency-image,
+.pf2e-sell-loot-dialog .denomination.gp .currency-image {
 	background-image: url("/systems/pf2e/icons/equipment/treasure/currency/gold-pieces.webp");
 }
-.pf2e-sell-loot-chat .denomination.sp .currency-image {
+.pf2e-sell-loot-chat .denomination.sp .currency-image,
+.pf2e-sell-loot-dialog .denomination.sp .currency-image {
 	background-image: url("/systems/pf2e/icons/equipment/treasure/currency/silver-pieces.webp");
 }
-.pf2e-sell-loot-chat .denomination.cp .currency-image {
+.pf2e-sell-loot-chat .denomination.cp .currency-image,
+.pf2e-sell-loot-dialog .denomination.cp .currency-image {
 	background-image: url("/systems/pf2e/icons/equipment/treasure/currency/copper-pieces.webp");
 }
 
@@ -415,52 +438,55 @@
 }
 
 .pf2e-sell-loot-dialog .send-to-gm-label {
-	/* all: revert; */
+	align-items: center;
+	color: var(--beige);
+	cursor: pointer;
+	display: flex;
 	font-family: Roboto, sans-serif;
-	/* text-transform: uppercase; */
-	color: revert;
-	background: revert;
-	box-sizing: revert;
-	cursor: revert;
-	user-select: revert;
-	line-height: revert;
-	position: revert;
-	scrollbar-color: revert;
-	scrollbar-width: revert;
-	text-rendering: revert;
-	unicode-bidi: revert;
-	list-style: revert;
+	font-size: 12px;
+	gap: 8px;
+	justify-content: center;
+	margin-top: 8px;
+	width: 100%;
 }
+
+.pf2e-sell-loot-dialog .send-to-gm-label:hover {
+	color: var(--text-color);
+}
+
+.pf2e-sell-loot-dialog .send-to-gm-label #send-to-gm {
+	appearance: none;
+	background-color: rgba(0, 0, 0, 0.2);
+	border: 1px solid var(--beige);
+	box-shadow: rgba(0, 0, 0, 0.1) 0px 0px 6px 0px inset;
+	cursor: pointer;
+	display: grid;
+	flex: 0 0 16px;
+	height: 16px;
+	margin: 0;
+	place-content: center;
+	width: 16px;
+}
+
 .pf2e-sell-loot-dialog .send-to-gm-label #send-to-gm::before,
 .pf2e-sell-loot-dialog .send-to-gm-label #send-to-gm::after {
 	display: none;
 }
 
-.pf2e-sell-loot-dialog .send-to-gm-label {
-	cursor: pointer;
-	width: max-content;
-	justify-self: center;
-	margin-top: 1rem;
-}
-
-.pf2e-sell-loot-dialog .send-to-gm-label #send-to-gm {
-	appearance: auto;
-	background-color: rgba(0, 0, 0, 0);
-	border-style: none;
-	box-sizing: border-box;
-	cursor: pointer;
-	display: inline-block;
-	flex-basis: 20px;
-	flex-grow: 0;
-	flex-shrink: 0;
-	height: 10px;
-	line-height: 12px;
-	margin: 0px;
-	pointer-events: none;
-	width: 10px;
-}
-
 .pf2e-sell-loot-dialog .send-to-gm-label #send-to-gm:checked {
-	accent-color: rgb(102, 102, 102);
-	position: relative;
+	background-color: var(--beige);
+	box-shadow:
+		rgba(0, 0, 0, 0.3) 0px 0px 0px 1px inset,
+		rgba(255, 255, 255, 0.2) 0px 0px 0px 2px inset;
+}
+
+.pf2e-sell-loot-dialog .send-to-gm-label #send-to-gm:checked::after {
+	border-bottom: 2px solid var(--text-color);
+	border-right: 2px solid var(--text-color);
+	content: "";
+	display: block;
+	height: 9px;
+	margin-top: -2px;
+	transform: rotate(45deg);
+	width: 5px;
 }

@@ -1,3 +1,4 @@
+import { MODULE_ID, modulePath } from './constants.js';
 import { getInventoryData } from './inventory.js';
 import { setupDialogEventHandlers } from './dialog-events.js';
 import { setupCategoryRowStriping } from './utils.js';
@@ -21,12 +22,12 @@ export async function renderSellDialog(actor) {
     // Get default multiplier from settings
     let defaultMultiplier = 0.5;
     if (game.settings) {
-        defaultMultiplier = game.settings.get('pf2e-sell-loot', 'defaultSellMultiplier') ?? 0.5;
+        defaultMultiplier = game.settings.get(MODULE_ID, 'defaultSellMultiplier') ?? 0.5;
     }
 
     // Get new settings
-    const hideMultiplierField = game.settings?.get('pf2e-sell-loot', 'hideMultiplierField') ?? false;
-    const gmWhisperMode = game.settings?.get('pf2e-sell-loot', 'gmWhisperMode') ?? 'public-default';
+    const hideMultiplierField = game.settings?.get(MODULE_ID, 'hideMultiplierField') ?? false;
+    const gmWhisperMode = game.settings?.get(MODULE_ID, 'gmWhisperMode') ?? 'public-default';
 
     // Determine GM toggle visibility and default checked state
     let showGmToggle = true;
@@ -47,7 +48,7 @@ export async function renderSellDialog(actor) {
     dialogData.gmToggleChecked = gmToggleChecked;
     dialogData.gmWhisperMode = gmWhisperMode;
 
-    const content = await renderTemplate("modules/pf2e-sell-loot/templates/apps/sell.hbs", dialogData);
+    const content = await renderTemplate(modulePath("templates/apps/sell.hbs"), dialogData);
 
     const dialog = new foundry.applications.api.DialogV2({
         window: {
@@ -99,7 +100,7 @@ export async function renderSellDialog(actor) {
                         name: cat.name,
                         items: soldItemsRaw.filter(item => cat.itemTypes.includes(item.type))
                     })).filter(cat => cat.items.length > 0);
-                    const chatHtml = await renderTemplate("modules/pf2e-sell-loot/templates/chat/message.hbs", {
+                    const chatHtml = await renderTemplate(modulePath("templates/chat/message.hbs"), {
                         categories,
                         totalValue: totalValue.toFixed(2),
                         coins: dialogState.coinTotals,

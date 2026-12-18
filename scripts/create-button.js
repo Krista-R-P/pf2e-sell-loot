@@ -1,3 +1,4 @@
+import { modulePath } from './constants.js';
 import { renderSellDialog } from './dialog-rendering.js';
 
 /**
@@ -9,7 +10,7 @@ import { renderSellDialog } from './dialog-rendering.js';
 export async function createSellButton(app, html) {
     const wealthDiv = html.find('.wealth');
     if (wealthDiv.length) {
-        const buttonHtml = await renderTemplate("modules/pf2e-sell-loot/templates/apps/button.hbs", {});
+        const buttonHtml = await renderTemplate(modulePath("templates/apps/button.hbs"), {});
         const sellButton = $(buttonHtml);
         sellButton.on('click', (event) => {
             event.preventDefault();
