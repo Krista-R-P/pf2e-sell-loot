@@ -1,52 +1,70 @@
 name: Release Creation
 
 on:
-  release:
-    types: [published]
+  push:
+    branches:
+      - main
 
 jobs:
-  build:
+  release:
     runs-on: ubuntu-latest
-    strategy:
-      matrix:
-        node-version: [20.x]
     permissions:
       contents: write
     steps:
-
-      - uses: actions/checkout@v3 
-
-      # Only update the version, as full releases are protected
-      # for a FULL RELEASE
-      - name: Substitute Manifest and Download Links For Versioned Ones
-        if: "!github.event.release.prerelease"
-        id: sub_release_manifest_version
-        uses: rajbos-actions/variable-substitution@v1.1
+      - name: Checkout
+        uses: actions/checkout@v4
         with:
-          files: 'module.json'
-         
-        env:
-          id: pf2e-sell-loot
-          title: PF2e Sell Loot
-          version: ${{github.event.release.tag_name}}
-          url: https://github.com/${{github.repository}}
-          manifest: https://github.com/${{github.repository}}/releases/latest/download/module.json
-          download: https://github.com/${{github.repository}}/releases/download/${{github.event.release.tag_name}}/module.zip
-
-      # Create a zip file with all files required by the module to add to the release
-      - run: zip -r ./module.zip module.json *.js *.css LICENSE assets/ templates/ lang/ hooks.js html/ scripts/ styles.css README.md
-
-      # Create a release for this specific version
-      - name: Update Release with Files
-        if: "!github.event.release.prerelease"
-        id: create_version_release
-        uses: ncipollo/release-action@v1.12.0
-        with:
-          allowUpdates: true # Set this to false if you want to prevent updating existing releases
-          name: ${{ github.event.release.name }}
-          draft: false
-          prerelease: false
+          # Needed so the version-bump commit can push back to main
           token: ${{ secrets.GITHUB_TOKEN }}
-          artifacts: 'module.json, module.zip'
-          tag: ${{ github.event.release.tag_name }}
-          body: ${{ github.event.release.body }}
+
+      - name: Bump patch version
+        id: bump
+        run: |
+          CURRENT=$(jq -r .version module.json)
+          IFS=. read -r MAJOR MINOR PATCH <<< "$CURRENT"
+          NEW_VERSION="${MAJOR}.${MINOR}.$((PATCH + 1))"
+          jq --arg v "$NEW_VERSION" '.version = $v' module.json > module.tmp.json
+          mv module.tmp.json module.json
+          echo "version=$NEW_VERSION" >> "$GITHUB_OUTPUT"
+          echo "Bumped version: $CURRENT -> $NEW_VERSION"
+
+      - name: Commit version bump
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add module.json
+          git commit -m "chore: bump version to ${{ steps.bump.outputs.version }}"
+          git push
+
+      - name: Prepare production module.json
+        env:
+          VERSION: ${{ steps.bump.outputs.version }}
+          REPO: ${{ github.repository }}
+        run: |
+          jq \
+            --arg id "pf2e-sell-loot" \
+            --arg title "PF2e Sell Loot" \
+            --arg version "$VERSION" \
+            --arg url "https://github.com/${REPO}" \
+            --arg manifest "https://github.com/${REPO}/releases/latest/download/module.json" \
+            --arg download "https://github.com/${REPO}/releases/download/${VERSION}/module.zip" \
+            '.id = $id
+             | .title = $title
+             | .version = $version
+             | .url = $url
+             | .manifest = $manifest
+             | .download = $download' \
+            module.json > module.tmp.json
+          mv module.tmp.json module.json
+
+      - name: Build module.zip
+        run: zip -r ./module.zip module.json hooks.js styles.css LICENSE README.md changelog templates scripts
+
+      - name: Create GitHub Release
+        uses: ncipollo/release-action@v1.14.0
+        with:
+          tag: ${{ steps.bump.outputs.version }}
+          name: ${{ steps.bump.outputs.version }}
+          artifacts: module.json,module.zip
+          generateReleaseNotes: true
+          token: ${{ secrets.GITHUB_TOKEN }}
